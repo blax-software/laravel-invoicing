@@ -1,0 +1,108 @@
+{
+    "name": "blax-software/laravel-invoicing",
+    "type": "library",
+    "description": "Invoices for Laravel — gapless numbering, VAT or Austrian small-business mode, localized dompdf PDFs, optional delivery via laravel-mail and storage via laravel-files.",
+    "keywords": [
+        "invoice",
+        "invoicing",
+        "pdf",
+        "vat",
+        "kleinunternehmer",
+        "laravel",
+        "blax"
+    ],
+    "homepage": "http://www.blax.at",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Fabian Wagner",
+            "email": "fabian@blax.at",
+            "homepage": "https://www.blax.at",
+            "role": "Developer"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Blax\\Invoicing\\": "src"
+        },
+        "files": [
+            "src/helpers.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Blax\\Invoicing\\Tests\\": "tests",
+            "Workbench\\App\\": "workbench/app/",
+            "Workbench\\Database\\Factories\\": "workbench/database/factories/",
+            "Workbench\\Database\\Seeders\\": "workbench/database/seeders/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "php-http/discovery": true
+        }
+    },
+    "require": {
+        "php": "^8.2",
+        "blax-software/laravel-workkit": "*",
+        "dompdf/dompdf": "^3.1",
+        "illuminate/container": "^10.0|^11.0|^12.0|^13.0",
+        "illuminate/contracts": "^10.0|^11.0|^12.0|^13.0",
+        "illuminate/database": "^10.0|^11.0|^12.0|^13.0",
+        "illuminate/events": "^10.0|^11.0|^12.0|^13.0",
+        "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
+        "illuminate/view": "^10.0|^11.0|^12.0|^13.0"
+    },
+    "require-dev": {
+        "blax-software/laravel-files": "*",
+        "blax-software/laravel-mail": "*",
+        "blax-software/laravel-shop": "*",
+        "laravel/framework": "*",
+        "laravel/pint": "^1.22",
+        "mockery/mockery": "^1.6",
+        "orchestra/testbench": "^10.4",
+        "phpunit/phpunit": "^12.2"
+    },
+    "suggest": {
+        "blax-software/laravel-shop": "Build invoices straight from shop Orders and auto-issue on OrderPaid.",
+        "blax-software/laravel-files": "Store invoice PDFs as File models attached to the invoice (role `invoice`).",
+        "blax-software/laravel-mail": "Send issued invoices from a Mailbox with the PDF attached."
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Blax\\Invoicing\\InvoicingServiceProvider"
+            ],
+            "aliases": {
+                "Invoicing": "Blax\\Invoicing\\Facades\\Invoicing"
+            }
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "scripts": {
+        "post-autoload-dump": [
+            "@clear",
+            "@prepare"
+        ],
+        "clear": "@php vendor/bin/testbench package:purge-skeleton --ansi",
+        "prepare": "@php vendor/bin/testbench package:discover --ansi",
+        "build": "@php vendor/bin/testbench workbench:build --ansi",
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "@build",
+            "@php vendor/bin/testbench serve --ansi"
+        ],
+        "lint": [
+            "@php vendor/bin/pint --ansi"
+        ],
+        "lint:check": [
+            "@php vendor/bin/pint --test --ansi"
+        ],
+        "test": [
+            "@clear",
+            "@php vendor/bin/phpunit"
+        ]
+    }
+}
