@@ -183,6 +183,10 @@ composer lint   # Laravel Pint
 
 Tests that need laravel-shop / laravel-files / laravel-mail skip when the package is absent.
 
+## Maintainer
+
+Maintained by [Blax Software](https://www.blax.at/laravel), a software practice in Austria. Bugs and pull requests go to this repository; for project work, write to office@blax.at.
+
 ## License
 
 MIT
