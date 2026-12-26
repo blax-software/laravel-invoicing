@@ -28,7 +28,7 @@
 - Money is integer cents; rates are basis points (2000 = 20 %). Totals are sums of lines; never recompute a stored invoice.
 - Numbers are assigned in `issue()` only, once, and never reused. Cancelling keeps the number. Credit notes and stornos share the invoice series.
 - An issued invoice is corrected with `storno()` or `creditNote()`, never edited. Corrections are negative, never exceed the original's gross, and `findForOrder()` skips them.
-- Sub-packages (laravel-accounting and its country module, laravel-ledger) are soft dependencies, detected with `class_exists` like shop, files and mail; the roadmap is `docs/roadmap.md`.
+- Sub-packages (laravel-accounting with its built-in Austrian regime, laravel-ledger) are soft dependencies, detected with `class_exists` like shop, files and mail; the roadmap is `docs/roadmap.md`.
 - Seller and buyer are JSON snapshots on the invoice — do not read config when rendering an existing invoice.
 - Additive changes only for consumers (nirioci-shop and others pin `dev-master`): add config keys with defaults, add methods, never change semantics.
 - Translations: a new key goes into all three locales with real text. German and Polish use the informal register (du / Ty).

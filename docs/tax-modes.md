@@ -25,11 +25,12 @@ Switch modes globally with `INVOICING_TAX_MODE` or per invoice with the `tax_mod
 
 ## Tax regime: reverse charge and intra-community supply
 
-With `blax-software/laravel-accounting` and a country module (for Austria `laravel-accounting-austria`) installed, `fromOrder()` asks the regime of the seller's country (`invoicing.regime.country`, option `regime`) about every `vat` mode sale. It passes the buyer's country and VAT id and the supply kind (`goods` or `service`, config `invoicing.regime.supply_kind`, option `supply_kind`) as a `Booking`.
+With `blax-software/laravel-accounting` 0.2 or later installed (it has the Austrian regime built in, registered by its Laravel provider), `fromOrder()` asks the regime of the seller's country (`invoicing.regime.country`, option `regime`) about every `vat` mode sale. It passes the buyer's country and VAT id and the supply kind (`goods` or `service`, config `invoicing.regime.supply_kind`, option `supply_kind`) as a `Booking`.
 
 A regime answers with the legal sentences the invoice needs (`TaxRegime::invoiceNotes()`). Invoicing reads any note as "this sale carries no VAT": every line is written at 0 %, the sentences are frozen in `meta.tax_notes` (code and text, in the invoice's language) and printed under the totals. The buyer's VAT id is already printed in the address block. Credit notes and stornos copy the sentences.
 
 - Gross-quoted prices (`prices_include_tax`): the quoted amount becomes the net, as in small-business mode.
+- Austria answers from the buyer's country, VAT id and supply kind: a business in another EU state is `reverse-charge` (services) or `intra-community-supply` (goods), goods leaving the EU are an `export`, a service to a non-EU business with a tax id is `third-country-service`. Domestic sales, private EU buyers and non-EU private service buyers keep the normal VAT. The sentences exist in de and en; an invoice in another language prints the English one. A sale dated before 2025 gets no note.
 - No notes, no laravel-accounting, no regime for the country, or a regime that throws an `AccountingException` (a version that is not ready yet): the invoice is written exactly as without this feature, and the exception is logged.
 - `small_business` mode never asks the regime.
 - Switch off with `invoicing.regime.enabled`.

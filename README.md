@@ -20,14 +20,14 @@ Invoices for Laravel shops: gapless per-year numbering, VAT or Austrian small-bu
 - **Storage that adapts** — with `laravel-files` the PDF is a `File` attached to the invoice with role `invoice` (`$invoice->pdf_url` is the warehouse URL); without it the PDF lives on a Laravel disk under `invoices/{number}.pdf` (`$invoice->pdf_path`).
 - **Auto-issue** — `invoicing.auto_issue=true` + `laravel-shop` → one invoice per paid order, idempotent.
 - **Mail** — `invoicing.mail.enabled=true` + `laravel-mail` → `InvoiceIssued` sends a localized mail from a `Mailbox` with the PDF attached.
-- **Reverse charge and intra-community supply**: with `laravel-accounting` and a country module installed, the regime of the seller's country writes a VAT-free sale at 0 % with its legal sentence in the invoice language ([docs/tax-modes.md](docs/tax-modes.md)).
+- **Reverse charge and intra-community supply**: with `laravel-accounting` 0.2 or later installed (the Austrian regime is built in), the regime of the seller's country writes a VAT-free sale at 0 % with its legal sentence in the invoice language ([docs/tax-modes.md](docs/tax-modes.md)).
 - **Credit notes and storno**: `Invoicing::storno()` reverses an issued invoice, `Invoicing::creditNote()` credits part of it. Each is a new document with its own gapless number that references the original ([docs/corrections.md](docs/corrections.md)).
 - **Events** — `InvoiceIssued`, `InvoiceCancelled`.
 - **Soft dependencies** — `laravel-shop`, `laravel-files` and `laravel-mail` are detected at runtime; only `dompdf/dompdf` and `laravel-workkit` are required.
 
 ## Roadmap
 
-Storno, VAT notes from a country module, payments and open items, dunning, offers and recurring invoices are planned as additive versions that compose small packages: [docs/roadmap.md](docs/roadmap.md).
+Storno, VAT notes from the accounting regime, payments and open items, dunning, offers and recurring invoices are planned as additive versions that compose small packages: [docs/roadmap.md](docs/roadmap.md).
 
 ## Requirements
 

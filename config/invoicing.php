@@ -54,7 +54,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Tax regime (needs blax-software/laravel-accounting and a country module)
+    | Tax regime (needs blax-software/laravel-accounting 0.2 or later)
     |--------------------------------------------------------------------------
     |
     | A sale the regime of the seller's country declares VAT-free (reverse
