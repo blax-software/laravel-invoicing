@@ -1,6 +1,6 @@
 # laravel-invoicing — notes for agents
 
-`blax-software/laravel-invoicing`, namespace `Blax\Invoicing`. Invoices with gapless numbering, VAT / Austrian small-business mode, localized dompdf PDFs (en/de/pl). Soft-depends on laravel-shop (orders, `OrderPaid`), laravel-files (PDF storage) and laravel-mail (delivery) — all detected with `class_exists`, never required.
+`blax-software/laravel-invoicing`, namespace `Blax\Invoicing`. Invoices with gapless numbering, VAT / Austrian small-business mode, localized dompdf PDFs (en/de/pl). Soft-depends on laravel-shop (orders, `OrderPaid`), laravel-files (PDF storage), laravel-mail (delivery) and laravel-accounting (tax regime), all detected with `class_exists`, never required.
 
 ## Map
 
@@ -12,6 +12,7 @@
 | `src/Services/InvoicePdfRenderer.php` | Blade `invoicing::invoice` → dompdf; `html()` for tests/previews; page numbers via canvas |
 | `src/Services/InvoiceStorage.php` | files-backend (File + `filables` pivot, role `invoice`) or disk-backend; records `meta.pdf` |
 | `src/Enums/InvoiceKind.php` | `invoice`, `credit_note`, `storno`; corrections carry `corrects_id` and negative lines (docs/corrections.md) |
+| `src/Support/RegimeNotes.php` | asks the laravel-accounting regime of the seller's country for legal sentences; any note means the sale is VAT-free (lines at 0 %, notes frozen in `meta.tax_notes`); never throws for a missing or not-ready regime |
 | `src/Support/OrderReader.php` | reads items / buyer / amounts / locale from a shop Order or any order-like object |
 | `src/Support/Money.php` | cents math (`netFromGross`, `taxOnNet`) and display formatting |
 | `src/Listeners/IssueInvoiceOnOrderPaid.php` | auto-issue, idempotent per order (cancelled invoices make room) |

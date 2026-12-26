@@ -5,7 +5,8 @@
     Available: $invoice, $seller, $buyer, $lines, $money(cents), $quantity(float),
     $percent(bp), $issuedAt, $dueAt, $serviceDate, $taxBreakdown, $smallBusiness,
     $smallBusinessNote, $logo (data URI or null), $font, $locale, $title (document name by
-    kind), $isCorrection, $correctsNumber, $correctsDate, $reason.
+    kind), $isCorrection, $correctsNumber, $correctsDate, $reason, $taxNotes (legal sentences of
+    the tax regime, list of strings).
 --}}
 <!DOCTYPE html>
 <html lang="{{ $locale }}">
@@ -154,6 +155,10 @@
     @if ($smallBusiness && $smallBusinessNote)
         <p class="small">{{ $smallBusinessNote }}</p>
     @endif
+
+    @foreach ($taxNotes as $taxNote)
+        <p class="small">{{ $taxNote }}</p>
+    @endforeach
 
     @if ($dueAt)
         <p>{{ __('invoicing::invoice.payment_terms', ['total' => $money($invoice->total_gross), 'due' => $dueAt]) }}</p>

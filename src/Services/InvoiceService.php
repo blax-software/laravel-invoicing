@@ -10,6 +10,7 @@ use Blax\Invoicing\Events\InvoiceIssued;
 use Blax\Invoicing\Models\Invoice;
 use Blax\Invoicing\Support\Money;
 use Blax\Invoicing\Support\OrderReader;
+use Blax\Invoicing\Support\RegimeNotes;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +45,8 @@ class InvoiceService
      *  - `notes`        free text printed under the totals
      *  - `tax_mode`     'vat'|'small_business' (default: config tax_mode)
      *  - `tax_rate`     basis points for every VAT line when the order has none
+     *  - `regime`       country code of the tax regime (default: invoicing.regime.country, else the seller's country)
+     *  - `supply_kind`  `goods` or `service`, passed to the regime (default: invoicing.regime.supply_kind)
      *  - `currency`, `buyer`, `seller` overrides
      *  - `meta`         merged into invoice.meta
      */
@@ -58,11 +61,25 @@ class InvoiceService
         $buyer = array_merge($reader->buyer(), (array) ($options['buyer'] ?? []));
 
         $lines = $this->buildLines($reader, $taxMode, $locale, $options);
+        $taxNotes = [];
+
+        // A tax regime (laravel-accounting) can declare the sale VAT-free:
+        // reverse charge, intra-community supply, export. Then every line is
+        // rewritten at 0 % and the legal sentences are frozen on the invoice.
+        if ($taxMode === TaxMode::Vat) {
+            $date = isset($options['service_date']) ? Carbon::parse($options['service_date']) : now();
+            $taxNotes = RegimeNotes::for($lines, $seller, $buyer, $locale, $date, $options);
+
+            if ($taxNotes !== []) {
+                $lines = $this->buildLines($reader, $taxMode, $locale, $options, zeroRated: true);
+            }
+        }
 
         $meta = array_filter([
             'order_id' => $reader->id(),
             'order_reference' => $reader->reference(),
             'small_business_note' => $taxMode === TaxMode::SmallBusiness ? $this->smallBusinessNote($locale) : null,
+            'tax_notes' => $taxNotes ?: null,
         ], fn ($v) => $v !== null) + (array) ($options['meta'] ?? []);
 
         $invoice = DB::transaction(function () use ($order, $taxMode, $locale, $currency, $seller, $buyer, $lines, $meta, $options) {
@@ -286,6 +303,7 @@ class InvoiceService
                 'corrects_number' => $locked->number,
                 'corrects_issued_at' => $locked->issued_at?->toDateString(),
                 'small_business_note' => $locked->meta['small_business_note'] ?? null,
+                'tax_notes' => $locked->meta['tax_notes'] ?? null,
                 'order_id' => $locked->meta['order_id'] ?? null,
                 'order_reference' => $locked->meta['order_reference'] ?? null,
             ], fn ($v) => $v !== null) + (array) ($options['meta'] ?? []);
@@ -474,26 +492,27 @@ class InvoiceService
     /**
      * @return array<int, array<string, mixed>>
      */
-    protected function buildLines(OrderReader $reader, TaxMode $taxMode, string $locale, array $options): array
+    protected function buildLines(OrderReader $reader, TaxMode $taxMode, string $locale, array $options, bool $zeroRated = false): array
     {
         $includeTax = (bool) config('invoicing.vat.prices_include_tax', true);
         $fallbackRate = $this->fallbackRate($reader, $options);
+        $noTax = $zeroRated || $taxMode === TaxMode::SmallBusiness;
 
         $lines = [];
 
         foreach ($reader->items() as $item) {
-            $rate = $taxMode === TaxMode::SmallBusiness ? 0 : ($item['tax_rate'] ?? $fallbackRate);
+            $rate = $noTax ? 0 : ($item['tax_rate'] ?? $fallbackRate);
 
             $lines[] = $this->line($item['description'], $item['quantity'], $item['amount'], $rate, $includeTax, $item['meta'] ?? []);
         }
 
         if (($shipping = $reader->amountShipping()) > 0) {
-            $rate = $taxMode === TaxMode::SmallBusiness ? 0 : $fallbackRate;
+            $rate = $noTax ? 0 : $fallbackRate;
             $lines[] = $this->line(__('invoicing::invoice.shipping', [], $locale), 1, $shipping, $rate, $includeTax, ['type' => 'shipping']);
         }
 
         if (($discount = $reader->amountDiscount()) > 0) {
-            $rate = $taxMode === TaxMode::SmallBusiness ? 0 : $fallbackRate;
+            $rate = $noTax ? 0 : $fallbackRate;
             $lines[] = $this->line(__('invoicing::invoice.discount', [], $locale), 1, -$discount, $rate, $includeTax, ['type' => 'discount']);
         }
 

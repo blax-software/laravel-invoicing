@@ -52,6 +52,24 @@ return [
         'prices_include_tax' => (bool) env('INVOICING_PRICES_INCLUDE_TAX', true),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Tax regime (needs blax-software/laravel-accounting and a country module)
+    |--------------------------------------------------------------------------
+    |
+    | A sale the regime of the seller's country declares VAT-free (reverse
+    | charge, intra-community supply, export) is written at 0 % with the
+    | regime's legal sentences printed on the PDF. `country` null = the
+    | seller's country; `supply_kind` is `goods` or `service` and is
+    | overridden per invoice with the `supply_kind` option.
+    |
+    */
+    'regime' => [
+        'enabled' => true,
+        'country' => env('INVOICING_REGIME_COUNTRY'),
+        'supply_kind' => env('INVOICING_SUPPLY_KIND', 'goods'),
+    ],
+
     'small_business' => [
         'note' => [
             'de' => 'Umsatzsteuerbefreit gemäß § 6 Abs. 1 Z 27 UStG (Kleinunternehmerregelung).',

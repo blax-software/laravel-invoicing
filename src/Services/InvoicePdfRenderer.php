@@ -85,6 +85,7 @@ class InvoicePdfRenderer
             'correctsNumber' => $invoice->meta['corrects_number'] ?? null,
             'correctsDate' => $correctsAt ? $date(Carbon::parse($correctsAt)) : null,
             'reason' => $invoice->meta['reason'] ?? null,
+            'taxNotes' => array_values(array_filter(array_map(fn ($n) => $n['text'] ?? null, (array) ($invoice->meta['tax_notes'] ?? [])))),
             'seller' => $invoice->seller ?? [],
             'buyer' => $invoice->buyer ?? [],
             'lines' => $invoice->lines,

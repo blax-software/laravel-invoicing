@@ -33,6 +33,8 @@ php artisan migrate
 | `INVOICING_MAIL_ENABLED` | `false` | needs laravel-mail |
 | `INVOICING_MAIL_MAILBOX` | — | Mailbox id; empty = first mailbox that `canSend()` |
 | `INVOICING_MAIL_CORRECTIONS` | `true` | also mail issued credit notes and stornos |
+| `INVOICING_REGIME_COUNTRY` | seller country | country of the laravel-accounting regime |
+| `INVOICING_SUPPLY_KIND` | `goods` | `goods` or `service`, passed to the regime |
 | `INVOICING_STORAGE_DISK` | `local` | disk fallback when laravel-files is absent |
 | `INVOICING_STORAGE_PATH` | `invoices` | |
 | `INVOICING_PDF_PAPER` | `a4` | |

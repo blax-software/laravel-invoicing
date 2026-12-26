@@ -61,6 +61,7 @@
         "illuminate/view": "^10.0|^11.0|^12.0|^13.0"
     },
     "require-dev": {
+        "blax-software/laravel-accounting": "^0.1",
         "blax-software/laravel-files": "*",
         "blax-software/laravel-mail": "*",
         "blax-software/laravel-shop": "*",
@@ -72,6 +73,7 @@
     },
     "suggest": {
         "blax-software/laravel-shop": "Build invoices straight from shop Orders and auto-issue on OrderPaid.",
+        "blax-software/laravel-accounting": "Legal VAT notes (reverse charge, intra-community supply) from the tax regime of the seller's country.",
         "blax-software/laravel-files": "Store invoice PDFs as File models attached to the invoice (role `invoice`).",
         "blax-software/laravel-mail": "Send issued invoices from a Mailbox with the PDF attached."
     },
@@ -110,5 +112,10 @@
             "@clear",
             "@php vendor/bin/phpunit"
         ]
-    }
+    },
+    "repositories": [{
+        "name": "laravel-accounting",
+        "type": "vcs",
+        "url": "ssh://git@forgejo.blax.at:222/blax-software/laravel-accounting.git"
+    }]
 }
