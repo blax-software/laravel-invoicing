@@ -23,6 +23,10 @@ Invoices for Laravel shops: gapless per-year numbering, VAT or Austrian small-bu
 - **Events** — `InvoiceIssued`, `InvoiceCancelled`.
 - **Soft dependencies** — `laravel-shop`, `laravel-files` and `laravel-mail` are detected at runtime; only `dompdf/dompdf` and `laravel-workkit` are required.
 
+## Roadmap
+
+Storno, VAT notes from a country module, payments and open items, dunning, offers and recurring invoices are planned as additive versions that compose small packages: [docs/roadmap.md](docs/roadmap.md).
+
 ## Requirements
 
 | | |
