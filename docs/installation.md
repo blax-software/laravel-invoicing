@@ -32,6 +32,7 @@ php artisan migrate
 | `INVOICING_AUTO_ISSUE` | `false` | needs laravel-shop |
 | `INVOICING_MAIL_ENABLED` | `false` | needs laravel-mail |
 | `INVOICING_MAIL_MAILBOX` | — | Mailbox id; empty = first mailbox that `canSend()` |
+| `INVOICING_MAIL_CORRECTIONS` | `true` | also mail issued credit notes and stornos |
 | `INVOICING_STORAGE_DISK` | `local` | disk fallback when laravel-files is absent |
 | `INVOICING_STORAGE_PATH` | `invoices` | |
 | `INVOICING_PDF_PAPER` | `a4` | |

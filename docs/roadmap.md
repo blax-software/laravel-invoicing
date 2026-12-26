@@ -16,7 +16,7 @@ The contracts live in the sub-packages, so invoicing never needs to know a count
 | Version | What | Done when |
 |---|---|---|
 | 0.1.0 | first tag of today's state, so consumers can require `^0.1` instead of `dev-master` | tag exists |
-| 0.2 | credit notes and storno: a correction references the original, has its own number, negated lines; cancelling keeps the number as today | numbers stay gapless under a storno |
+| 0.2 (done 2026-12-26) | credit notes and storno: a correction references the original, has its own number, negated lines; cancelling keeps the number as today ([corrections.md](corrections.md)) | numbers stay gapless under a storno |
 | 0.3 | VAT notes and thresholds from the regime of `laravel-accounting` when installed | a reverse-charge sale prints the legal sentence in de and en |
 | 0.4 | payments and open items: `invoice_payments` allocation to ledger entries (FIFO by invoice date), `due_at`, partial payments, `InvoicePaid` event, unpaid scope | an invoice turns paid from a bank entry |
 | 0.5 | dunning: reminder and up to two Mahnungen, fees, Austrian default interest, mail | levels advance by due date only |

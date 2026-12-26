@@ -2,12 +2,14 @@
 
 namespace Blax\Invoicing\Models;
 
+use Blax\Invoicing\Enums\InvoiceKind;
 use Blax\Invoicing\Enums\InvoiceStatus;
 use Blax\Invoicing\Enums\TaxMode;
 use Blax\Invoicing\Services\InvoiceStorage;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
@@ -17,6 +19,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $number assigned on issue(), never reused
  * @property int|null $year
  * @property int|null $sequence
+ * @property InvoiceKind $kind invoice, credit_note or storno
+ * @property string|null $corrects_id the invoice a credit note or storno corrects
  * @property InvoiceStatus $status
  * @property Carbon|null $issued_at
  * @property Carbon|null $due_at
@@ -45,6 +49,8 @@ class Invoice extends Model
         'number',
         'year',
         'sequence',
+        'kind',
+        'corrects_id',
         'status',
         'issued_at',
         'due_at',
@@ -66,6 +72,7 @@ class Invoice extends Model
     protected $casts = [
         'year' => 'integer',
         'sequence' => 'integer',
+        'kind' => InvoiceKind::class,
         'status' => InvoiceStatus::class,
         'issued_at' => 'datetime',
         'due_at' => 'date',
@@ -80,6 +87,7 @@ class Invoice extends Model
     ];
 
     protected $attributes = [
+        'kind' => 'invoice',
         'status' => 'draft',
         'currency' => 'EUR',
         'tax_mode' => 'vat',
@@ -110,6 +118,19 @@ class Invoice extends Model
         return $this->morphTo();
     }
 
+    /** The invoice this credit note or storno corrects (null on a normal invoice). */
+    public function corrects(): BelongsTo
+    {
+        return $this->belongsTo(config('invoicing.models.invoice', self::class), 'corrects_id');
+    }
+
+    /** Credit notes and stornos written against this invoice. */
+    public function corrections(): HasMany
+    {
+        return $this->hasMany(config('invoicing.models.invoice', self::class), 'corrects_id')
+            ->orderBy('created_at');
+    }
+
     /*
     |--------------------------------------------------------------------------
     | State
@@ -129,6 +150,44 @@ class Invoice extends Model
     public function isCancelled(): bool
     {
         return $this->status === InvoiceStatus::Cancelled;
+    }
+
+    public function isCorrection(): bool
+    {
+        return $this->kind->isCorrection();
+    }
+
+    public function isCreditNote(): bool
+    {
+        return $this->kind === InvoiceKind::CreditNote;
+    }
+
+    public function isStorno(): bool
+    {
+        return $this->kind === InvoiceKind::Storno;
+    }
+
+    /** True once a live (not cancelled) storno exists for this invoice. */
+    public function isStornoed(): bool
+    {
+        return $this->corrections()
+            ->where('kind', InvoiceKind::Storno->value)
+            ->where('status', '!=', InvoiceStatus::Cancelled->value)
+            ->exists();
+    }
+
+    /** Gross cents already credited by live credit notes and stornos (positive). */
+    public function creditedGross(): int
+    {
+        return -(int) $this->corrections()
+            ->where('status', '!=', InvoiceStatus::Cancelled->value)
+            ->sum('total_gross');
+    }
+
+    /** Gross cents that credit notes may still take off this invoice. */
+    public function creditableGross(): int
+    {
+        return max(0, $this->total_gross - $this->creditedGross());
     }
 
     public function isSmallBusiness(): bool
@@ -190,6 +249,12 @@ class Invoice extends Model
     | Scopes
     |--------------------------------------------------------------------------
     */
+
+    /** Only normal invoices, no credit notes or stornos. */
+    public function scopeInvoicesOnly($query)
+    {
+        return $query->where('kind', InvoiceKind::Invoice->value);
+    }
 
     public function scopeIssued($query)
     {

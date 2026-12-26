@@ -4,13 +4,14 @@
 
     Available: $invoice, $seller, $buyer, $lines, $money(cents), $quantity(float),
     $percent(bp), $issuedAt, $dueAt, $serviceDate, $taxBreakdown, $smallBusiness,
-    $smallBusinessNote, $logo (data URI or null), $font, $locale.
+    $smallBusinessNote, $logo (data URI or null), $font, $locale, $title (document name by
+    kind), $isCorrection, $correctsNumber, $correctsDate, $reason.
 --}}
 <!DOCTYPE html>
 <html lang="{{ $locale }}">
 <head>
     <meta charset="utf-8">
-    <title>{{ __('invoicing::invoice.invoice') }} {{ $invoice->number }}</title>
+    <title>{{ $title }} {{ $invoice->number }}</title>
     <style>
         @page { margin: 22mm 18mm 36mm 18mm; }
         * { box-sizing: border-box; }
@@ -76,12 +77,15 @@
         </td>
         <td style="width: 45%;">
             <h1>
-                {{ __('invoicing::invoice.invoice') }}
+                {{ $title }}
                 @if ($invoice->isCancelled())<span class="cancelled">{{ __('invoicing::invoice.cancelled') }}</span>@endif
             </h1>
             <table class="meta">
                 <tr><td>{{ __('invoicing::invoice.number') }}</td><td class="bold">{{ $invoice->number ?? '—' }}</td></tr>
-                <tr><td>{{ __('invoicing::invoice.date') }}</td><td>{{ $issuedAt ?? '—' }}</td></tr>
+                <tr><td>{{ __($isCorrection ? 'invoicing::invoice.document_date' : 'invoicing::invoice.date') }}</td><td>{{ $issuedAt ?? '—' }}</td></tr>
+                @if ($correctsNumber)
+                    <tr><td>{{ __('invoicing::invoice.corrects') }}</td><td>{{ $correctsNumber }}@if ($correctsDate) ({{ $correctsDate }})@endif</td></tr>
+                @endif
                 @if ($serviceDate)<tr><td>{{ __('invoicing::invoice.service_date') }}</td><td>{{ $serviceDate }}</td></tr>@endif
                 @if ($dueAt)<tr><td>{{ __('invoicing::invoice.due') }}</td><td>{{ $dueAt }}</td></tr>@endif
                 @if (!empty($invoice->meta['order_reference']))
@@ -159,7 +163,13 @@
         <p class="small"><span class="muted">{{ __('invoicing::invoice.notes') }}:</span> {!! nl2br(e($invoice->notes)) !!}</p>
     @endif
 
-    <p>{{ __('invoicing::invoice.thank_you') }}</p>
+    @if ($isCorrection && $reason)
+        <p class="small"><span class="muted">{{ __('invoicing::invoice.reason') }}:</span> {{ $reason }}</p>
+    @endif
+
+    @unless ($isCorrection)
+        <p>{{ __('invoicing::invoice.thank_you') }}</p>
+    @endunless
 </div>
 
 <table class="footer">

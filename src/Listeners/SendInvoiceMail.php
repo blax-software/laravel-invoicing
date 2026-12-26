@@ -32,6 +32,11 @@ class SendInvoiceMail
         }
 
         $invoice = $event->invoice;
+
+        if ($invoice->isCorrection() && ! config('invoicing.mail.corrections', true)) {
+            return;
+        }
+
         $to = $invoice->buyer['email'] ?? null;
 
         if (! $to) {
@@ -65,10 +70,13 @@ class SendInvoiceMail
             'buyer' => $invoice->buyer['name'] ?? '',
             'total' => Money::format($invoice->total_gross, $invoice->currency, $locale),
             'due' => $invoice->due_at?->translatedFormat($locale === 'en' ? 'Y-m-d' : 'd.m.Y') ?? '',
+            'corrects' => $invoice->meta['corrects_number'] ?? '',
         ];
 
-        $subject = __('invoicing::mail.subject', $replace, $locale);
-        $text = __('invoicing::mail.body', $replace, $locale);
+        // Credit notes and stornos read `subject_<kind>` / `body_<kind>`.
+        $suffix = $invoice->isCorrection() ? '_'.$invoice->kind->value : '';
+        $subject = __('invoicing::mail.subject'.$suffix, $replace, $locale);
+        $text = __('invoicing::mail.body'.$suffix, $replace, $locale);
         $html = '<p>'.nl2br(e($text)).'</p>';
 
         // Prefer a filesystem path: SendMailJob serialises the DTO into the

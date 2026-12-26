@@ -106,6 +106,9 @@ return [
     'mail' => [
         'enabled' => (bool) env('INVOICING_MAIL_ENABLED', false),
         'mailbox' => env('INVOICING_MAIL_MAILBOX'),
+
+        // Also mail issued credit notes and stornos (own subject and text).
+        'corrections' => (bool) env('INVOICING_MAIL_CORRECTIONS', true),
     ],
 
     /*

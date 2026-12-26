@@ -7,10 +7,11 @@
 | Path | Role |
 | --- | --- |
 | `src/InvoicingServiceProvider.php` | config merge, singletons, migrations/views/lang, publishing, optional listener wiring |
-| `src/Services/InvoiceService.php` | `fromOrder()`, `issue()`, `cancel()`, `number()`, `render()`, `findForOrder()` — the public API (facade `Invoicing`, helper `invoicing()`) |
+| `src/Services/InvoiceService.php` | `fromOrder()`, `issue()`, `cancel()`, `storno()`, `creditNote()`, `number()`, `render()`, `findForOrder()`: the public API (facade `Invoicing`, helper `invoicing()`) |
 | `src/Services/InvoiceNumberService.php` | gapless counter: `invoice_sequences` row per year, `lockForUpdate()` in a transaction |
 | `src/Services/InvoicePdfRenderer.php` | Blade `invoicing::invoice` → dompdf; `html()` for tests/previews; page numbers via canvas |
 | `src/Services/InvoiceStorage.php` | files-backend (File + `filables` pivot, role `invoice`) or disk-backend; records `meta.pdf` |
+| `src/Enums/InvoiceKind.php` | `invoice`, `credit_note`, `storno`; corrections carry `corrects_id` and negative lines (docs/corrections.md) |
 | `src/Support/OrderReader.php` | reads items / buyer / amounts / locale from a shop Order or any order-like object |
 | `src/Support/Money.php` | cents math (`netFromGross`, `taxOnNet`) and display formatting |
 | `src/Listeners/IssueInvoiceOnOrderPaid.php` | auto-issue, idempotent per order (cancelled invoices make room) |
@@ -24,7 +25,9 @@
 ## Rules
 
 - Money is integer cents; rates are basis points (2000 = 20 %). Totals are sums of lines; never recompute a stored invoice.
-- Numbers are assigned in `issue()` only, once, and never reused. Cancelling keeps the number.
+- Numbers are assigned in `issue()` only, once, and never reused. Cancelling keeps the number. Credit notes and stornos share the invoice series.
+- An issued invoice is corrected with `storno()` or `creditNote()`, never edited. Corrections are negative, never exceed the original's gross, and `findForOrder()` skips them.
+- Sub-packages (laravel-accounting and its country module, laravel-ledger) are soft dependencies, detected with `class_exists` like shop, files and mail; the roadmap is `docs/roadmap.md`.
 - Seller and buyer are JSON snapshots on the invoice — do not read config when rendering an existing invoice.
 - Additive changes only for consumers (nirioci-shop and others pin `dev-master`): add config keys with defaults, add methods, never change semantics.
 - Translations: a new key goes into all three locales with real text. German and Polish use the informal register (du / Ty).

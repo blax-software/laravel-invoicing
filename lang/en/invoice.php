@@ -33,4 +33,9 @@ return [
     'cancelled' => 'CANCELLED',
     'payment_terms' => 'Please pay :total by :due.',
     'paid_note' => 'This invoice has already been paid.',
+    'credit_note' => 'Credit note',
+    'storno' => 'Cancellation invoice',
+    'document_date' => 'Date',
+    'corrects' => 'Corrects invoice',
+    'reason' => 'Reason',
 ];

@@ -106,6 +106,41 @@ class SendInvoiceMailTest extends TestCase
         $this->assertSame($invoice->number, $captured->meta['invoice_number']);
     }
 
+    public function test_a_storno_is_mailed_with_its_own_subject_and_text(): void
+    {
+        $this->mailbox();
+        $subjects = [];
+
+        $this->mock(MailDispatcher::class, function ($mock) use (&$subjects) {
+            $mock->shouldReceive('dispatch')
+                ->twice()
+                ->withArgs(function (OutboundMail $mail) use (&$subjects) {
+                    $subjects[] = [$mail->subject, $mail->bodyText];
+
+                    return true;
+                })
+                ->andReturn(new MailMessage);
+        });
+
+        $invoice = Invoicing::fromOrder(FakeOrder::typical(), ['locale' => 'de']);
+        $storno = Invoicing::storno($invoice);
+
+        $this->assertSame("Stornierung deiner Rechnung {$invoice->number} von Nirioci e.U.", $subjects[1][0]);
+        $this->assertStringContainsString("Die Stornorechnung {$storno->number} (-60,00 €)", $subjects[1][1]);
+    }
+
+    public function test_corrections_can_be_left_out_of_the_mail(): void
+    {
+        $this->mailbox();
+        config()->set('invoicing.mail.corrections', false);
+
+        $this->mock(MailDispatcher::class, function ($mock) {
+            $mock->shouldReceive('dispatch')->once()->andReturn(new MailMessage);
+        });
+
+        Invoicing::storno(Invoicing::fromOrder(FakeOrder::typical()));
+    }
+
     public function test_configured_mailbox_id_is_preferred(): void
     {
         $this->mailbox(['email' => 'first@example.com']);

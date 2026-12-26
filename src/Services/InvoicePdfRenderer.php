@@ -6,6 +6,7 @@ use Blax\Invoicing\Models\Invoice;
 use Blax\Invoicing\Support\Money;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\View;
 
 /**
@@ -74,9 +75,16 @@ class InvoicePdfRenderer
             ->values()
             ->all();
 
+        $correctsAt = $invoice->meta['corrects_issued_at'] ?? null;
+
         return [
             'invoice' => $invoice,
             'locale' => $locale,
+            'title' => __('invoicing::invoice.'.$invoice->kind->value, [], $locale),
+            'isCorrection' => $invoice->isCorrection(),
+            'correctsNumber' => $invoice->meta['corrects_number'] ?? null,
+            'correctsDate' => $correctsAt ? $date(Carbon::parse($correctsAt)) : null,
+            'reason' => $invoice->meta['reason'] ?? null,
             'seller' => $invoice->seller ?? [],
             'buyer' => $invoice->buyer ?? [],
             'lines' => $invoice->lines,

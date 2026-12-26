@@ -33,4 +33,9 @@ return [
     'cancelled' => 'STORNIERT',
     'payment_terms' => 'Bitte überweise :total bis :due.',
     'paid_note' => 'Diese Rechnung wurde bereits bezahlt.',
+    'credit_note' => 'Gutschrift',
+    'storno' => 'Stornorechnung',
+    'document_date' => 'Datum',
+    'corrects' => 'Korrigiert Rechnung',
+    'reason' => 'Grund',
 ];

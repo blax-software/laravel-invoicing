@@ -33,4 +33,9 @@ return [
     'cancelled' => 'ANULOWANA',
     'payment_terms' => 'Prosimy o zapłatę :total do :due.',
     'paid_note' => 'Ta faktura została już opłacona.',
+    'credit_note' => 'Faktura korygująca',
+    'storno' => 'Storno faktury',
+    'document_date' => 'Data',
+    'corrects' => 'Dotyczy faktury',
+    'reason' => 'Powód',
 ];
