@@ -4,7 +4,7 @@
 
 ## Layout
 
-A4 portrait. Seller block top-left (with the logo when `seller.logo` points at a readable PNG/JPG/SVG — embedded as a data URI), buyer block beneath it, meta table top-right (number, date, service date, due date, order reference, seller UID), line table, totals block (net / per-rate VAT / gross, or gross-only plus the small-business note), payment terms, thank-you line, footer with seller address, bank details, e-mail / phone, and "Page x of y".
+A4 portrait. Seller block top-left (with the logo when `seller.logo` points at a readable PNG/JPG/SVG — embedded as a data URI), buyer block beneath it, meta table top-right (number, date, service date, due date, order reference, seller UID), line table, totals block (net / per-rate VAT / gross, or gross-only plus the small-business note), payment terms, thank-you line, footer with seller address, register number (`seller.register`, when set), bank details, e-mail / phone, and "Page x of y".
 
 ## Fonts
 

@@ -183,6 +183,7 @@
             <div class="bold">{{ $seller['name'] ?? '' }}</div>
             <div>{{ $seller['line1'] ?? '' }}</div>
             <div>{{ $seller['postal_code'] ?? '' }} {{ $seller['city'] ?? '' }}@if (!empty($seller['country'])), {{ $seller['country'] }}@endif</div>
+            @if (!empty($seller['register']))<div>{{ $seller['register'] }}</div>@endif
             @if (!empty($seller['uid']))<div>{{ __('invoicing::invoice.uid') }}: {{ $seller['uid'] }}</div>@endif
         </td>
         <td>

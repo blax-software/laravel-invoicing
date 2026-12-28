@@ -39,6 +39,16 @@ class InvoicePdfRendererTest extends TestCase
         $this->assertStringContainsString('lang="'.$locale.'"', $html);
     }
 
+    public function test_the_register_number_is_printed_when_the_seller_has_one(): void
+    {
+        $html = fn () => app(InvoicePdfRenderer::class)->html(Invoicing::fromOrder(FakeOrder::typical()));
+
+        $this->assertStringNotContainsString('Landesgericht', $html());
+
+        config()->set('invoicing.seller.register', 'FN 123456a, Landesgericht Linz');
+        $this->assertStringContainsString('FN 123456a, Landesgericht Linz', $html());
+    }
+
     public static function localeCodes(): array
     {
         return ['en' => ['en'], 'de' => ['de'], 'pl' => ['pl']];

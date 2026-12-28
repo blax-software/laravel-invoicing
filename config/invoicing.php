@@ -26,6 +26,8 @@ return [
         'email' => env('INVOICING_SELLER_EMAIL'),
         'phone' => env('INVOICING_SELLER_PHONE'),
         'uid' => env('INVOICING_SELLER_UID'),
+        // Company register number and court, printed as given (e.g. 'FN 123456a, Landesgericht Linz').
+        'register' => env('INVOICING_SELLER_REGISTER'),
         'iban' => env('INVOICING_SELLER_IBAN'),
         'bic' => env('INVOICING_SELLER_BIC'),
         'logo' => env('INVOICING_SELLER_LOGO'),
