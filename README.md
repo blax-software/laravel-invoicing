@@ -42,7 +42,7 @@ Storno, VAT notes from the accounting regime, payments and open items, dunning, 
 
 ```bash
 composer config repositories.laravel-invoicing vcs https://github.com/blax-software/laravel-invoicing.git
-composer require blax-software/laravel-invoicing:dev-master
+composer require blax-software/laravel-invoicing:^0.4
 
 php artisan vendor:publish --tag=invoicing-config
 php artisan migrate
@@ -65,6 +65,7 @@ The service provider and the `Invoicing` facade are auto-discovered. Migrations 
 'small_business' => ['note' => ['de' => '…', 'en' => '…', 'pl' => '…']],
 
 'number' => ['format' => '{prefix}{year}-{seq:5}', 'prefix' => ''],
+'timezone' => null,                                     // calendar dates and year of the number, e.g. Europe/Vienna; null = app timezone
 'due_days' => 14,
 'default_locale' => 'en',
 'locales' => ['en', 'de', 'pl'],
@@ -79,6 +80,7 @@ Typical `.env` for an Austrian small business:
 
 ```ini
 INVOICING_TAX_MODE=small_business
+INVOICING_TIMEZONE=Europe/Vienna
 INVOICING_SELLER_NAME="Nirioci e.U."
 INVOICING_SELLER_LINE1="Hauptstraße 1"
 INVOICING_SELLER_POSTAL_CODE=1010

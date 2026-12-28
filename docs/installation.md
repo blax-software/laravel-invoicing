@@ -2,7 +2,7 @@
 
 ```bash
 composer config repositories.laravel-invoicing vcs https://github.com/blax-software/laravel-invoicing.git
-composer require blax-software/laravel-invoicing:dev-master
+composer require blax-software/laravel-invoicing:^0.4
 php artisan vendor:publish --tag=invoicing-config
 php artisan migrate
 ```

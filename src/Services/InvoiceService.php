@@ -8,6 +8,7 @@ use Blax\Invoicing\Enums\TaxMode;
 use Blax\Invoicing\Events\InvoiceCancelled;
 use Blax\Invoicing\Events\InvoiceIssued;
 use Blax\Invoicing\Models\Invoice;
+use Blax\Invoicing\Support\InvoiceDate;
 use Blax\Invoicing\Support\Money;
 use Blax\Invoicing\Support\OrderReader;
 use Blax\Invoicing\Support\RegimeNotes;
@@ -67,7 +68,7 @@ class InvoiceService
         // reverse charge, intra-community supply, export. Then every line is
         // rewritten at 0 % and the legal sentences are frozen on the invoice.
         if ($taxMode === TaxMode::Vat) {
-            $date = isset($options['service_date']) ? Carbon::parse($options['service_date']) : now();
+            $date = isset($options['service_date']) ? Carbon::parse($options['service_date']) : InvoiceDate::day();
             $taxNotes = RegimeNotes::for($lines, $seller, $buyer, $locale, $date, $options);
 
             if ($taxNotes !== []) {
@@ -91,7 +92,7 @@ class InvoiceService
                 'tax_mode' => $taxMode,
                 'seller' => $seller,
                 'buyer' => $buyer,
-                'service_date' => isset($options['service_date']) ? Carbon::parse($options['service_date']) : now(),
+                'service_date' => isset($options['service_date']) ? Carbon::parse($options['service_date']) : InvoiceDate::day(),
                 'notes' => $options['notes'] ?? null,
                 'meta' => $meta,
             ]);
@@ -137,7 +138,7 @@ class InvoiceService
             $issuedAt = now();
 
             if (! $invoice->number) {
-                [$year, $sequence] = $this->numbers->nextSequence((int) $issuedAt->format('Y'));
+                [$year, $sequence] = $this->numbers->nextSequence(InvoiceDate::year($issuedAt));
 
                 $invoice->number = $this->numbers->format($year, $sequence);
                 $invoice->year = $year;
@@ -148,8 +149,8 @@ class InvoiceService
             // A credit note or storno is not payable, so it has no due date.
             $invoice->due_at = $invoice->isCorrection()
                 ? null
-                : $issuedAt->copy()->addDays((int) config('invoicing.due_days', 14))->startOfDay();
-            $invoice->service_date ??= $issuedAt->copy()->startOfDay();
+                : InvoiceDate::day($issuedAt)->addDays((int) config('invoicing.due_days', 14));
+            $invoice->service_date ??= InvoiceDate::day($issuedAt);
             $invoice->status = InvoiceStatus::Issued;
 
             if ($invoice->relationLoaded('lines') || $invoice->subtotal_net === 0) {
@@ -301,7 +302,7 @@ class InvoiceService
             $meta = array_filter([
                 'reason' => $reason,
                 'corrects_number' => $locked->number,
-                'corrects_issued_at' => $locked->issued_at?->toDateString(),
+                'corrects_issued_at' => $locked->issued_at ? InvoiceDate::day($locked->issued_at)->toDateString() : null,
                 'small_business_note' => $locked->meta['small_business_note'] ?? null,
                 'tax_notes' => $locked->meta['tax_notes'] ?? null,
                 'order_id' => $locked->meta['order_id'] ?? null,

@@ -94,6 +94,12 @@ return [
         'prefix' => env('INVOICING_NUMBER_PREFIX', ''),
     ],
 
+    // Timezone of the calendar dates on an invoice: the year in the number, the
+    // printed invoice date, the due and the service date. Timestamps stay in the
+    // app timezone. Null = app timezone; set it when the app runs in UTC, e.g.
+    // `Europe/Vienna`, or invoices around midnight carry the wrong day and year.
+    'timezone' => env('INVOICING_TIMEZONE'),
+
     // Payment term: due_at = issued_at + due_days.
     'due_days' => (int) env('INVOICING_DUE_DAYS', 14),
 

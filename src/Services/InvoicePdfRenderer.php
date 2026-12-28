@@ -3,6 +3,7 @@
 namespace Blax\Invoicing\Services;
 
 use Blax\Invoicing\Models\Invoice;
+use Blax\Invoicing\Support\InvoiceDate;
 use Blax\Invoicing\Support\Money;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -92,7 +93,7 @@ class InvoicePdfRenderer
             'money' => $money,
             'quantity' => fn (float $q) => Money::quantity($q),
             'percent' => fn (int $rate) => rtrim(rtrim(number_format($rate / 100, 2, '.', ''), '0'), '.'),
-            'issuedAt' => $date($invoice->issued_at),
+            'issuedAt' => $invoice->issued_at ? $date(InvoiceDate::local($invoice->issued_at)) : null,
             'dueAt' => $date($invoice->due_at),
             'serviceDate' => $date($invoice->service_date),
             'taxBreakdown' => $breakdown,

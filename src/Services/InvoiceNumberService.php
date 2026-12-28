@@ -3,6 +3,7 @@
 namespace Blax\Invoicing\Services;
 
 use Blax\Invoicing\Models\InvoiceSequence;
+use Blax\Invoicing\Support\InvoiceDate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -30,7 +31,7 @@ class InvoiceNumberService
      */
     public function nextSequence(?int $year = null): array
     {
-        $year ??= (int) now()->format('Y');
+        $year ??= InvoiceDate::year();
 
         // Nested transactions are fine: callers that already hold a
         // transaction (issue()) just extend their lock scope.
@@ -73,7 +74,7 @@ class InvoiceNumberService
     /** The last sequence handed out for the year (0 if none). */
     public function current(?int $year = null): int
     {
-        $year ??= (int) now()->format('Y');
+        $year ??= InvoiceDate::year();
 
         return (int) ($this->model()::query()->whereKey($year)->value('last') ?? 0);
     }
