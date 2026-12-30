@@ -123,6 +123,8 @@ class InvoiceService
      * Assign the number (once), stamp issued_at/due_at, render + store the
      * PDF and fire InvoiceIssued. Calling it on an issued invoice is a no-op
      * that returns the invoice unchanged; cancelled invoices cannot be issued.
+     * What counts is the stored state: a draft that was issued through another
+     * copy keeps its number, and this copy is refreshed to match.
      */
     public function issue(Invoice $invoice): Invoice
     {
@@ -134,7 +136,19 @@ class InvoiceService
             throw new \LogicException("Invoice {$invoice->number} is cancelled and cannot be issued.");
         }
 
-        DB::transaction(function () use ($invoice) {
+        $issued = DB::transaction(function () use ($invoice) {
+            // Lock the row so two requests issuing the same draft queue up and
+            // the second one sees what the first one did.
+            $stored = $this->invoiceModel()::query()->whereKey($invoice->getKey())->lockForUpdate()->first();
+
+            if ($stored?->isIssued()) {
+                return false;
+            }
+
+            if ($stored?->isCancelled()) {
+                throw new \LogicException("Invoice {$stored->number} is cancelled and cannot be issued.");
+            }
+
             $issuedAt = now();
 
             if (! $invoice->number) {
@@ -158,7 +172,13 @@ class InvoiceService
             }
 
             $invoice->save();
+
+            return true;
         });
+
+        if (! $issued) {
+            return $invoice->refresh();
+        }
 
         $this->storage->store($invoice, $this->renderer->render($invoice));
 
@@ -587,7 +607,11 @@ class InvoiceService
             default => $locale,
         };
 
-        return in_array($locale, $supported, true) ? $locale : ($supported[0] ?? $default);
+        if (in_array($locale, $supported, true)) {
+            return $locale;
+        }
+
+        return in_array($default, $supported, true) ? $default : ($supported[0] ?? $default);
     }
 
     protected function smallBusinessNote(string $locale): string

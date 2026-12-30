@@ -122,4 +122,39 @@ class InvoicePdfRendererTest extends TestCase
             @unlink($png);
         }
     }
+
+    public static function logos(): array
+    {
+        return [
+            'jpg' => ['logo.jpg', 'data:image/jpeg;base64,'],
+            'upper case jpeg' => ['LOGO.JPEG', 'data:image/jpeg;base64,'],
+            'svg' => ['logo.svg', 'data:image/svg+xml;base64,'],
+            'gif' => ['logo.gif', 'data:image/gif;base64,'],
+            'not a picture' => ['logo.txt', null],
+        ];
+    }
+
+    #[DataProvider('logos')]
+    public function test_a_logo_is_embedded_by_its_file_type(string $name, ?string $prefix): void
+    {
+        $dir = sys_get_temp_dir().'/blax-invoicing-logo-'.bin2hex(random_bytes(4));
+        mkdir($dir);
+        file_put_contents("{$dir}/{$name}", 'logo-bytes');
+
+        try {
+            config()->set('invoicing.seller.logo', "{$dir}/{$name}");
+            $invoice = Invoicing::fromOrder(FakeOrder::typical(), ['issue' => false]);
+            $html = app(InvoicePdfRenderer::class)->html($invoice);
+        } finally {
+            unlink("{$dir}/{$name}");
+            rmdir($dir);
+        }
+
+        if ($prefix === null) {
+            $this->assertStringNotContainsString(base64_encode('logo-bytes'), $html);
+            $this->assertStringNotContainsString('<img', $html);
+        } else {
+            $this->assertStringContainsString($prefix.base64_encode('logo-bytes'), $html);
+        }
+    }
 }

@@ -75,4 +75,16 @@ class InvoiceStorageWithFilesTest extends TestCase
             ->where('as', 'invoice')
             ->count());
     }
+
+    public function test_a_deleted_file_is_reported_missing(): void
+    {
+        $invoice = Invoicing::fromOrder(FakeOrder::typical());
+        $storage = app(InvoiceStorage::class);
+        $storage->file($invoice)->delete();
+
+        $this->assertFalse($invoice->hasPdf());
+        $this->assertNull($invoice->pdf_url);
+        $this->assertNull($invoice->pdf_path);
+        $this->assertNull($storage->contents($invoice));
+    }
 }

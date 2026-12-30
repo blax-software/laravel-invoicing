@@ -18,7 +18,8 @@ use Illuminate\Support\Facades\Log;
  * subject + body from the `invoicing::mail` lang lines, the PDF as an OutboundAttachment)
  * and hands it to MailDispatcher.
  *
- * Silently skips when the buyer has no e-mail or no mailbox can send —
+ * Skips when the buyer has no e-mail or no mailbox can send, and reports a
+ * dispatch that fails:
  * an invoice must never fail to issue because delivery is misconfigured.
  */
 class SendInvoiceMail
@@ -53,9 +54,14 @@ class SendInvoiceMail
             return;
         }
 
-        $mail = $this->build($invoice, $mailbox, $to);
-
-        app(MailDispatcher::class)->dispatch($mail);
+        // The invoice is issued by now: a mail that can't be handed over is
+        // reported, it must not break the request or the other listeners.
+        try {
+            app(MailDispatcher::class)->dispatch($this->build($invoice, $mailbox, $to));
+        } catch (\Throwable $e) {
+            Log::error("Invoice {$invoice->number}: the mail could not be dispatched: {$e->getMessage()}");
+            report($e);
+        }
     }
 
     /**

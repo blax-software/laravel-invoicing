@@ -303,4 +303,34 @@ class InvoiceCorrectionTest extends TestCase
         $this->assertStringContainsString('Vielen Dank für deine Bestellung', $html);
         $this->assertStringNotContainsString('Korrigiert', $html);
     }
+
+    public function test_a_line_cannot_be_credited_by_nothing_or_once_more(): void
+    {
+        $invoice = Invoicing::fromOrder(FakeOrder::typical());
+        $line = $invoice->lines[0]->id;
+        Invoicing::creditNote($invoice, [['line' => $line]]);
+        $before = Invoice::query()->count();
+
+        foreach ([['line' => $invoice->lines[1]->id, 'quantity' => 0], ['line' => $invoice->lines[1]->id, 'quantity' => -1], ['line' => $line]] as $request) {
+            try {
+                Invoicing::creditNote($invoice, [$request]);
+                $this->fail('credited: '.json_encode($request));
+            } catch (\InvalidArgumentException) {
+                $this->assertSame($before, Invoice::query()->count());
+            }
+        }
+    }
+
+    public function test_a_free_form_credit_of_a_small_business_invoice_carries_no_vat(): void
+    {
+        config()->set('invoicing.tax_mode', 'small_business');
+        $invoice = Invoicing::fromOrder(FakeOrder::typical());
+
+        $note = Invoicing::creditNote($invoice, [['description' => 'Goodwill', 'gross' => 500, 'tax_rate' => 2000]]);
+
+        $this->assertTrue($note->isCreditNote());
+        $this->assertFalse($invoice->isCreditNote());
+        $this->assertSame([-500, 0, -500], [$note->subtotal_net, $note->tax_total, $note->total_gross]);
+        $this->assertSame($invoice->meta['small_business_note'], $note->meta['small_business_note']);
+    }
 }

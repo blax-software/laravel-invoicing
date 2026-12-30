@@ -7,6 +7,7 @@ use Blax\Invoicing\Facades\Invoicing;
 use Blax\Invoicing\InvoicingServiceProvider;
 use Blax\Invoicing\Listeners\SendInvoiceMail;
 use Blax\Invoicing\Tests\Fixtures\FakeOrder;
+use Blax\Invoicing\Tests\Fixtures\RemoteDisk;
 use Blax\Invoicing\Tests\TestCase;
 use Blax\Mail\DTOs\OutboundMail;
 use Blax\Mail\MailServiceProvider;
@@ -14,6 +15,7 @@ use Blax\Mail\Models\Mailbox;
 use Blax\Mail\Models\MailMessage;
 use Blax\Mail\Services\MailDispatcher;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
 
 /**
@@ -192,5 +194,44 @@ class SendInvoiceMailTest extends TestCase
         // The real dispatcher ran on issue (no mock here): the row exists and the
         // sync queue could serialise the path-based attachment.
         $this->assertSame(1, MailMessage::query()->count());
+    }
+
+    public function test_a_pdf_on_a_remote_disk_travels_as_bytes(): void
+    {
+        RemoteDisk::register('archive');
+        config()->set('invoicing.storage.disk', 'archive');
+        config()->set('invoicing.mail.enabled', false);
+        $invoice = Invoicing::fromOrder(FakeOrder::typical());
+
+        $mail = app(SendInvoiceMail::class)->build($invoice, $this->mailbox(), 'x@example.com');
+
+        $this->assertCount(1, $mail->attachments);
+        $this->assertNull($mail->attachments[0]->path);
+        $this->assertStringStartsWith('%PDF-', $mail->attachments[0]->bytes);
+        $this->assertSame($invoice->number.'.pdf', $mail->attachments[0]->filename);
+    }
+
+    /** docs/mail.md: an invoice is issued even when mail is misconfigured. */
+    public function test_a_failing_dispatch_does_not_stop_the_invoice(): void
+    {
+        $this->mailbox();
+        Exceptions::fake();
+        $this->mock(MailDispatcher::class, function ($mock) {
+            $mock->shouldReceive('dispatch')->once()->andThrow(new \RuntimeException('queue is down'));
+        });
+
+        $invoice = Invoicing::fromOrder(FakeOrder::typical());
+
+        $this->assertTrue($invoice->fresh()->isIssued());
+        Exceptions::assertReported(fn (\RuntimeException $e) => $e->getMessage() === 'queue is down');
+    }
+
+    public function test_nothing_is_sent_when_mail_is_switched_off_later(): void
+    {
+        $this->mailbox();
+        config()->set('invoicing.mail.enabled', false);
+        $this->mock(MailDispatcher::class, fn ($mock) => $mock->shouldNotReceive('dispatch'));
+
+        $this->assertTrue(Invoicing::fromOrder(FakeOrder::typical())->isIssued());
     }
 }

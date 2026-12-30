@@ -185,11 +185,12 @@ Both re-check their config switch at handle time. The mail listener skips (and l
 ## Testing
 
 ```bash
-composer test   # Orchestra Testbench, sqlite in memory
-composer lint   # Laravel Pint
+composer test            # Orchestra Testbench, sqlite in memory
+composer test:coverage   # the same, fails when a line of src/ has no test (needs pcov)
+composer lint            # Laravel Pint
 ```
 
-Tests that need laravel-shop / laravel-files / laravel-mail skip when the package is absent.
+Tests that need laravel-shop / laravel-files / laravel-mail skip when the package is absent. `laravel-accounting` is not public; without it `tests/Fixtures/accounting-contract.php` stands in and `AustrianRegimeNotesTest` skips.
 
 ## Maintainer
 

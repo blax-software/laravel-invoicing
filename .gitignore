@@ -12,3 +12,4 @@ composer.lock
 Thumbs.db
 /workbench/bootstrap/
 /workbench/storage/
+build

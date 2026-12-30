@@ -12,7 +12,7 @@ use Blax\Invoicing\Tests\TestCase;
 /**
  * With blax-software/laravel-accounting installed, the regime of the
  * seller's country decides whether a sale is VAT-free and which legal
- * sentences the invoice carries.
+ * sentences the invoice carries. Without it a stand-in of its contract is used.
  */
 class RegimeNotesTest extends TestCase
 {
@@ -21,7 +21,7 @@ class RegimeNotesTest extends TestCase
         parent::setUp();
 
         if (! class_exists(Accounting::class)) {
-            $this->markTestSkipped('blax-software/laravel-accounting is not installed.');
+            require_once __DIR__.'/../Fixtures/accounting-contract.php';
         }
 
         Accounting::flush();
@@ -32,9 +32,7 @@ class RegimeNotesTest extends TestCase
 
     protected function tearDown(): void
     {
-        if (class_exists(Accounting::class)) {
-            Accounting::flush();
-        }
+        Accounting::flush();
 
         parent::tearDown();
     }
@@ -148,5 +146,26 @@ class RegimeNotesTest extends TestCase
         $this->assertSame(0, $storno->tax_total);
         $this->assertSame($original->meta['tax_notes'], $storno->meta['tax_notes']);
         $this->assertStringContainsString('Reverse charge: VAT is payable by the recipient.', app(InvoicePdfRenderer::class)->html($storno));
+    }
+
+    public function test_a_free_form_credit_of_a_reverse_charge_sale_stays_at_zero_percent(): void
+    {
+        $original = Invoicing::fromOrder(FakeOrder::typical(['billing_address' => $this->foreignBuyer()]), ['supply_kind' => 'service']);
+
+        $note = Invoicing::creditNote($original, [['description' => 'Goodwill', 'gross' => 500]]);
+
+        $this->assertSame([-500, 0, -500], [$note->subtotal_net, $note->tax_total, $note->total_gross]);
+        $this->assertSame($original->meta['tax_notes'], $note->meta['tax_notes']);
+    }
+
+    /** A typo must not turn into a wrong VAT text, and must not cost a number. */
+    public function test_an_unknown_supply_kind_is_refused_before_a_number_is_drawn(): void
+    {
+        try {
+            Invoicing::fromOrder(FakeOrder::typical(['billing_address' => $this->foreignBuyer()]), ['supply_kind' => 'services']);
+            $this->fail('An unknown supply kind was accepted.');
+        } catch (\InvalidArgumentException) {
+            $this->assertSame(now()->format('Y').'-00001', Invoicing::number());
+        }
     }
 }

@@ -75,4 +75,14 @@ class AutoIssueListenerTest extends TestCase
 
         $this->assertSame(0, Invoice::query()->count());
     }
+
+    public function test_an_event_without_an_order_is_ignored(): void
+    {
+        $listener = app(IssueInvoiceOnOrderPaid::class);
+
+        $listener->handle(new \stdClass);
+        $listener->handle((object) ['order' => 'ORD-1']);
+
+        $this->assertSame(0, Invoice::query()->count());
+    }
 }
